@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tic-Tac-Toe — SkillCraft</title>
+
+  <style>
+    :root {
+      --bg: #0f1115;
+      --panel: #161a22;
+      --muted: #8a93a6;
+      --primary: #ffd02a;
+      --accent: #37d67a;
+      --danger: #ff5c5c;
+      --cell: #202533;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      height: 100%;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Arial;
+      background: radial-gradient(1200px 600px at 10% -10%, #1c2230 0%, transparent 40%),
+        radial-gradient(1000px 500px at 110% 10%, #1a2330 0%, transparent 40%),
+        var(--bg);
+      color: #e5e9f5;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .app {
+      width: min(860px, 96vw);
+      background: linear-gradient(180deg, #151924, #11151f);
+      border: 1px solid #1f2432;
+      border-radius: 18px;
+      box-shadow: 0 20px 70px rgba(0, 0, 0, .4),
+        inset 0 1px 0 rgba(255, 255, 255, .03);
+      padding: 24px;
+    }
+
+    .header {
+      display: flex;
+      gap: 16px;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+    }
+
+    .title {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 800;
+      letter-spacing: .3px;
+    }
+
+    .title .logo {
+      font-size: 28px;
+    }
+
+    .title h1 {
+      font-size: 22px;
+      margin: 0;
+    }
+
+    .controls {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .select,
+    .btn {
+      appearance: none;
+      border: 1px solid #2a3142;
+      background: #171b26;
+      color: #e5e9f5;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn.primary {
+      background: var(--primary);
+      color: #121212;
+      border: none;
+    }
+
+    .btn.ghost {
+      background: #141925;
+    }
+
+    .status {
+      margin-top: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .status .turn {
+      color: #e5e9f5;
+    }
+
+    .status .dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      margin-right: 6px;
+      vertical-align: middle;
+    }
+
+    .board-wrap {
+      margin-top: 18px;
+      display: grid;
+      grid-template-columns: 1fr 280px;
+      gap: 18px;
+    }
+
+    @media (max-width:760px) {
+      .board-wrap {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .board {
+      width: 100%;
+      aspect-ratio: 1/1;
+      background: #0d1118;
+      border-radius: 16px;
+      padding: 14px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    .cell {
+      background: var(--cell);
+      border: 1px solid #2a3142;
+      border-radius: 14px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: clamp(36px, 10vw, 64px);
+      font-weight: 900;
+      letter-spacing: 1px;
+      transition: transform .1s ease, background .2s ease, border-color .2s ease;
+      user-select: none;
+    }
+
+    .cell:hover {
+      transform: translateY(-2px);
+      border-color: #3b465e;
+    }
+
+    .cell:disabled {
+      cursor: not-allowed;
+      opacity: .85;
+      transform: none;
+    }
+
+    .cell.x {
+      color: #66b3ff;
+      text-shadow: 0 2px 0 rgba(0, 0, 0, .2);
+    }
+
+    .cell.o {
+      color: #ffd06b;
+      text-shadow: 0 2px 0 rgba(0, 0, 0, .2);
+    }
+
+    .cell.win {
+      background: linear-gradient(180deg, #1f4531, #173625);
+      border-color: #2e6b49;
+    }
+
+    .side {
+      background: #0d1118;
+      border: 1px solid #1f2533;
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .score {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .pill {
+      background: #141a26;
+      border: 1px solid #232a3d;
+      border-radius: 12px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      font-weight: 700;
+    }
+
+    .pill small {
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .pill .num {
+      font-size: 22px;
+    }
+
+    .hint {
+      color: #97a0b6;
+      font-size: 13px;
+    }
+
+    .hr {
+      height: 1px;
+      background: #1f2636;
+      margin: 6px 0;
+    }
+
+    .footer {
+      margin-top: 8px;
+      color: #96a0b7;
+      font-size: 12px;
+      text-align: center;
+    }
+
+    a,
+    a:visited {
+      color: #a2c8ff;
+    }
+  </style>
+</head>
+
+<body>
+  <main class="app" aria-labelledby="title">
+    <div class="header">
+      <div class="title">
+        <div class="logo">🎮</div>
+        <h1 id="title">Tic-Tac-Toe</h1>
+      </div>
+
+      <div class="controls" role="group" aria-label="Controls">
+        <select id="mode" class="select" title="Game mode">
+          <option value="pvp">Two Players</option>
+          <option value="cpu-easy">vs Computer — Easy</option>
+          <option value="cpu-hard">vs Computer — Hard</option>
+        </select>
+
+        <select id="first" class="select" title="Who plays first">
+          <option value="X">X starts</option>
+          <option value="O">O starts</option>
+        </select>
+
+        <button id="reset" class="btn ghost" title="Restart current game">↻ Reset</button>
+        <button id="clearScore" class="btn" title="Clear scoreboard">🧹 Clear Score</button>
+        <button id="new" class="btn primary" title="New game">New Game</button>
+      </div>
+    </div>
+    <div class="status" aria-live="polite">
+      <div class="turn">
+        <span class="dot" id="turnDot" style="background:#66b3ff"></span>
+        <span id="statusText">X’s turn</span>
+      </div>
+      <div class="hint">Tip: tap a square to play. Hard AI uses minimax (unbeatable).</div>
+    </div>
+    <div class="board-wrap">
+      <section class="board" id="board" aria-label="Tic-Tac-Toe board"></section>
+
+      <aside class="side">
+        <div class="score" aria-label="Scoreboard">
+          <div class="pill">
+            <small>Score X</small>
+            <div class="num" id="scoreX">0</div>
+          </div>
+          <div class="pill">
+            <small>Ties</small>
+            <div class="num" id="scoreT">0</div>
+          </div>
+          <div class="pill">
+            <small>Score O</small>
+            <div class="num" id="scoreO">0</div>
+          </div>
+        </div>
+
+        <div class="hr"></div>
+
+        <div class="hint">Mode: <b id="modeLabel">Two Players</b></div>
+        <div class="hint">First: <b id="firstLabel">X</b></div>
+      </aside>
+    </div>
+  </main>
+
+  <script>
+    const boardEl = document.getElementById('board');
+    const statusText = document.getElementById('statusText');
+    const turnDot = document.getElementById('turnDot');
+    const modeSel = document.getElementById('mode');
+    const firstSel = document.getElementById('first');
+    const modeLabel = document.getElementById('modeLabel');
+    const firstLabel = document.getElementById('firstLabel');
+    const scoreXEl = document.getElementById('scoreX');
+    const scoreOEl = document.getElementById('scoreO');
+    const scoreTEl = document.getElementById('scoreT');
+    const resetBtn = document.getElementById('reset');
+    const clearScoreBtn = document.getElementById('clearScore');
+    const newBtn = document.getElementById('new');
+    let board = Array(9).fill(null);
+    let current = 'X';
+    let gameOver = false;
+    let mode = localStorage.getItem('t3_mode') || 'pvp';
+    let first = localStorage.getItem('t3_first') || 'X';
+    let score = JSON.parse(localStorage.getItem('t3_score') || '{"X":0,"O":0,"T":0}');
+
+    const wins = [
+      [0, 1, 2],
+      [3, 4, 5],
+      [6, 7, 8],
+      [0, 3, 6],
+      [1, 4, 7],
+      [2, 5, 8],
+      [0, 4, 8],
+      [2, 4, 6]
+    ];
+    function emptyIndices(b) {
+      return b.map((v, i) => v ? null : i).filter(v => v !== null);
+    }
+
+    function hasMoves(b) {
+      return b.some(v => !v);
+    }
+
+    function checkWinner(b) {
+      for (const [a, b1, c] of wins) {
+        if (b[a] && b[a] === b[b1] && b[a] === b[c]) {
+          return { player: b[a], line: [a, b1, c] };
+        }
+      }
+      return null;
+    }
+
+    function setStatus(text, who = current) {
+      statusText.textContent = text;
+      turnDot.style.background = who === 'X' ? '#66b3ff' : '#ffd06b';
+    }
+
+    function renderBoard() {
+      boardEl.innerHTML = '';
+      board.forEach((val, idx) => {
+        const btn = document.createElement('button');
+        btn.className = 'cell' + (val ? ' ' + val.toLowerCase() : '');
+        btn.setAttribute('aria-label', `Cell ${idx + 1}`);
+        btn.disabled = !!val || gameOver;
+        btn.textContent = val ? val : '';
+        btn.addEventListener('click', () => playerMove(idx));
+        boardEl.appendChild(btn);
+      });
+    }
+
+    function highlightWin(line) {
+      const cells = [...boardEl.children];
+      line.forEach(i => cells[i].classList.add('win'));
+    }
+
+    function savePrefs() {
+      localStorage.setItem('t3_mode', mode);
+      localStorage.setItem('t3_first', first);
+    }
+
+    function saveScore() {
+      localStorage.setItem('t3_score', JSON.stringify(score));
+    }
+
+    function renderScore() {
+      scoreXEl.textContent = score.X;
+      scoreOEl.textContent = score.O;
+      scoreTEl.textContent = score.T;
+    }
+    function startGame(newRound = true) {
+      modeSel.value = mode;
+      firstSel.value = first;
+      modeLabel.textContent = modeSel.options[modeSel.selectedIndex].text;
+      firstLabel.textContent = first;
+
+      board = Array(9).fill(null);
+      current = first;
+      gameOver = false;
+
+      setStatus(`${current}’s turn`, current);
+      renderBoard();
+
+      if (isCpuTurn()) setTimeout(cpuMove, 300);
+    }
+
+    function endGame(result) {
+      gameOver = true;
+      const win = checkWinner(board);
+
+      if (result === 'draw') {
+        setStatus('It’s a draw!');
+        score.T++;
+        renderScore();
+        saveScore();
+      } else {
+        setStatus(`${result} wins!`, result);
+        score[result]++;
+        renderScore();
+        saveScore();
+        if (win) highlightWin(win.line);
+      }
+    }
+
+    function isCpuTurn() {
+      return gameOver ? false : (mode !== 'pvp' && current === cpuSymbol());
+    }
+
+    function cpuSymbol() {
+      return first === 'X' ? 'O' : 'X';
+    }
+
+    function playerMove(index) {
+      if (gameOver || board[index]) return;
+
+      board[index] = current;
+      renderBoard();
+
+      const win = checkWinner(board);
+      if (win) return endGame(current);
+      if (!hasMoves(board)) return endGame('draw');
+
+      current = current === 'X' ? 'O' : 'X';
+      setStatus(`${current}’s turn`, current);
+
+      if (isCpuTurn()) setTimeout(cpuMove, 300);
+    }
+    function cpuMove() {
+      if (gameOver) return;
+
+      const move = (mode === 'cpu-easy')
+        ? randomAI(board)
+        : minimaxAI(board, cpuSymbol()).index;
+
+      board[move] = current;
+      renderBoard();
+
+      const win = checkWinner(board);
+      if (win) return endGame(current);
+      if (!hasMoves(board)) return endGame('draw');
+
+      current = current === 'X' ? 'O' : 'X';
+      setStatus(`${current}’s turn`, current);
+    }
+    function randomAI(b) {
+      const choices = emptyIndices(b);
+      return choices[Math.floor(Math.random() * choices.length)];
+    }
+
+    function minimaxAI(b, player) {
+      const avail = emptyIndices(b);
+      const winner = checkWinner(b);
+
+      if (winner) {
+        if (winner.player === cpuSymbol()) return { score: 10 };
+        return { score: -10 };
+      }
+
+      if (!avail.length) return { score: 0 };
+
+      const human = (cpuSymbol() === 'X') ? 'O' : 'X';
+      const moves = [];
+
+      for (let i = 0; i < avail.length; i++) {
+        const idx = avail[i];
+        const backup = b[idx];
+        b[idx] = player;
+
+        const result = minimaxAI(b, player === cpuSymbol() ? human : cpuSymbol());
+        moves.push({ index: idx, score: result.score });
+
+        b[idx] = backup;
+      }
+
+      let bestMove = null;
+      let bestScore = player === cpuSymbol() ? -Infinity : Infinity;
+
+      for (const m of moves) {
+        if (player === cpuSymbol()) {
+          if (m.score > bestScore) {
+            bestScore = m.score;
+            bestMove = m;
+          }
+        } else {
+          if (m.score < bestScore) {
+            bestScore = m.score;
+            bestMove = m;
+          }
+        }
+      }
+
+      return bestMove;
+    }
+    modeSel.addEventListener('change', e => {
+      mode = e.target.value;
+      savePrefs();
+      modeLabel.textContent = modeSel.options[modeSel.selectedIndex].text;
+    });
+
+    firstSel.addEventListener('change', e => {
+      first = e.target.value;
+      savePrefs();
+      firstLabel.textContent = first;
+    });
+
+    resetBtn.addEventListener('click', () => startGame(false));
+    clearScoreBtn.addEventListener('click', () => {
+      score = { X: 0, O: 0, T: 0 };
+      renderScore();
+      saveScore();
+    });
+
+    newBtn.addEventListener('click', () => startGame());
+    renderScore();
+    startGame();
+  </script>
+</body>
+</html>
